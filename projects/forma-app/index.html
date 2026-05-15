@@ -1,0 +1,1432 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Forma — Развивайте повседневную зрелость</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+  <style>
+    /* ── TOKENS ── */
+    :root {
+      --cream:        #F8F7F4;
+      --cream-alt:    #F1EFEA;
+      --white:        #FFFFFF;
+      --border:       #E5E2DA;
+      --border-light: #EDEBE5;
+
+      --ink:          #18181B;
+      --ink-2:        #3F3F46;
+      --ink-3:        #71717A;
+      --ink-4:        #A1A1AA;
+
+      --indigo:       #4F46E5;
+      --indigo-mid:   #6366F1;
+      --indigo-tint:  rgba(99,102,241,0.10);
+      --indigo-glow:  rgba(99,102,241,0.20);
+
+      /* capability palette */
+      --c-discipline:  #4F46E5;
+      --c-clean:       #0EA5E9;
+      --c-routine:     #8B5CF6;
+      --c-resp:        #F59E0B;
+      --c-org:         #10B981;
+      --c-behavior:    #F43F5E;
+      --c-household:   #F97316;
+
+      --radius-sm:  8px;
+      --radius-md:  14px;
+      --radius-lg:  20px;
+      --radius-xl:  28px;
+      --radius-full:9999px;
+
+      --shadow-xs:  0 1px 2px rgba(0,0,0,0.05);
+      --shadow-sm:  0 1px 3px rgba(0,0,0,0.06), 0 4px 16px rgba(0,0,0,0.04);
+      --shadow-md:  0 4px 6px rgba(0,0,0,0.04), 0 10px 40px rgba(0,0,0,0.07);
+      --shadow-lg:  0 8px 16px rgba(0,0,0,0.05), 0 24px 64px rgba(0,0,0,0.09);
+
+      --ease: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* ── RESET ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; font-size: 16px; }
+    body {
+      font-family: 'Inter', -apple-system, sans-serif;
+      background: var(--cream);
+      color: var(--ink);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    img, svg { display: block; }
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; cursor: pointer; border: none; }
+
+    /* ── LAYOUT ── */
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+    @media(min-width:768px){ .wrap { padding: 0 40px; } }
+
+    /* ── TYPOGRAPHY ── */
+    .display {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: clamp(40px, 5.5vw, 68px);
+      font-weight: 500;
+      line-height: 1.08;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+    .display em { font-style: italic; color: var(--indigo-mid); }
+
+    h2 {
+      font-size: clamp(28px, 3.5vw, 40px);
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+    h3 { font-size: 18px; font-weight: 600; letter-spacing: -0.01em; }
+
+    .eyebrow {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.10em;
+      text-transform: uppercase;
+      color: var(--ink-3);
+    }
+    .lead {
+      font-size: clamp(16px, 1.8vw, 19px);
+      color: var(--ink-3);
+      line-height: 1.65;
+      font-weight: 400;
+    }
+    p { color: var(--ink-3); line-height: 1.65; }
+
+    /* ── BUTTONS ── */
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 13px 24px;
+      border-radius: var(--radius-full);
+      font-size: 15px; font-weight: 600;
+      transition: all 0.2s var(--ease);
+      cursor: pointer; white-space: nowrap;
+    }
+    .btn-primary {
+      background: var(--ink);
+      color: var(--white);
+    }
+    .btn-primary:hover { background: var(--ink-2); transform: translateY(-1px); box-shadow: 0 4px 20px rgba(0,0,0,0.18); }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--ink);
+      border: 1.5px solid var(--border);
+    }
+    .btn-outline:hover { border-color: var(--ink-3); background: var(--white); }
+
+    .btn-indigo {
+      background: var(--indigo);
+      color: #fff;
+      box-shadow: 0 2px 12px rgba(79,70,229,0.30);
+    }
+    .btn-indigo:hover { background: #4338CA; transform: translateY(-1px); box-shadow: 0 6px 24px rgba(79,70,229,0.40); }
+
+    .btn-sm { padding: 9px 18px; font-size: 13px; }
+    .btn-lg { padding: 16px 32px; font-size: 16px; }
+
+    /* ── DIVIDER ── */
+    hr { border: none; border-top: 1px solid var(--border); }
+
+    /* ── SECTION SPACING ── */
+    section { padding: 96px 0; }
+    .section-head { margin-bottom: 56px; }
+    .section-head-center { text-align: center; }
+    .section-head-center .lead { max-width: 560px; margin: 16px auto 0; }
+
+    /* ──────────────────────────────────────── */
+    /* NAVBAR */
+    /* ──────────────────────────────────────── */
+    .navbar {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      height: 64px;
+      background: rgba(248,247,244,0.88);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border-light);
+      display: flex; align-items: center;
+    }
+    .navbar .wrap { display: flex; align-items: center; justify-content: space-between; width: 100%; }
+
+    .nav-logo { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; }
+    .nav-logo-mark {
+      width: 34px; height: 34px;
+      background: var(--ink);
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      color: #fff; font-size: 16px; font-weight: 800; letter-spacing: -0.04em;
+    }
+
+    .nav-links { display: flex; gap: 28px; list-style: none; }
+    .nav-links a { font-size: 14px; font-weight: 500; color: var(--ink-3); transition: color 0.18s; }
+    .nav-links a:hover { color: var(--ink); }
+
+    .nav-cta { display: flex; gap: 10px; align-items: center; }
+
+    @media(max-width:768px){
+      .nav-links { display: none; }
+    }
+
+    /* ──────────────────────────────────────── */
+    /* HERO */
+    /* ──────────────────────────────────────── */
+    .hero {
+      min-height: 100vh;
+      padding-top: 64px;
+      display: flex; align-items: center;
+      position: relative; overflow: hidden;
+    }
+    .hero-bg-blob {
+      position: absolute; pointer-events: none;
+      border-radius: 50%; filter: blur(80px); opacity: 0.45;
+    }
+    .hero-bg-blob-1 {
+      width: 600px; height: 500px;
+      top: -100px; right: -100px;
+      background: radial-gradient(circle, rgba(99,102,241,0.12) 0%, transparent 70%);
+    }
+    .hero-bg-blob-2 {
+      width: 400px; height: 400px;
+      bottom: 0; left: -80px;
+      background: radial-gradient(circle, rgba(16,185,129,0.08) 0%, transparent 70%);
+    }
+
+    .hero-inner {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 64px;
+      align-items: center;
+      width: 100%;
+    }
+    @media(max-width:900px){
+      .hero-inner { grid-template-columns: 1fr; text-align: center; }
+      .hero-cta { justify-content: center; }
+    }
+
+    .hero-label {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 6px 14px;
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-full);
+      font-size: 12px; font-weight: 600; color: var(--ink-3);
+      letter-spacing: 0.04em;
+      margin-bottom: 28px;
+      box-shadow: var(--shadow-xs);
+    }
+    .hero-label-dot {
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: var(--c-org);
+    }
+
+    .hero-title { margin-bottom: 24px; }
+    .hero-sub { max-width: 460px; font-size: 17px; color: var(--ink-3); line-height: 1.65; margin-bottom: 36px; }
+    @media(max-width:900px){ .hero-sub { margin: 0 auto 36px; } }
+
+    .hero-cta { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+    .hero-cta-note { font-size: 13px; color: var(--ink-4); margin-top: 16px; }
+
+    /* ── Phone Mockup ── */
+    .phone-wrap {
+      display: flex; justify-content: center; align-items: center;
+      position: relative;
+    }
+    .phone {
+      width: 300px;
+      background: var(--ink);
+      border-radius: 44px;
+      padding: 14px;
+      box-shadow: 0 40px 80px rgba(0,0,0,0.25), 0 0 0 1px rgba(255,255,255,0.06) inset;
+      position: relative;
+    }
+    .phone-screen {
+      background: #111114;
+      border-radius: 34px;
+      overflow: hidden;
+      padding: 0;
+    }
+    .phone-notch {
+      width: 100px; height: 30px;
+      background: var(--ink);
+      border-radius: 0 0 20px 20px;
+      margin: 0 auto 0;
+      position: relative; z-index: 2;
+    }
+    .phone-content { padding: 0 16px 20px; }
+
+    .phone-header {
+      padding: 16px 0 14px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .phone-date { font-size: 11px; color: rgba(255,255,255,0.4); font-weight: 500; }
+    .phone-score-pill {
+      background: rgba(255,255,255,0.08);
+      border-radius: 20px;
+      padding: 4px 10px;
+      font-size: 11px; font-weight: 600; color: #fff;
+    }
+
+    .phone-greeting {
+      font-size: 17px; font-weight: 600; color: #fff;
+      margin-bottom: 4px;
+    }
+    .phone-subtitle { font-size: 12px; color: rgba(255,255,255,0.4); margin-bottom: 18px; }
+
+    .cap-list { display: flex; flex-direction: column; gap: 10px; }
+    .cap-row {
+      display: flex; align-items: center; gap: 10px;
+    }
+    .cap-icon {
+      width: 30px; height: 30px;
+      border-radius: 9px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 14px; flex-shrink: 0;
+    }
+    .cap-info { flex: 1; min-width: 0; }
+    .cap-name { font-size: 11px; font-weight: 600; color: rgba(255,255,255,0.85); margin-bottom: 4px; }
+    .cap-bar-track {
+      height: 4px; border-radius: 2px;
+      background: rgba(255,255,255,0.08);
+      overflow: hidden;
+    }
+    .cap-bar-fill { height: 100%; border-radius: 2px; }
+    .cap-score { font-size: 11px; font-weight: 700; color: rgba(255,255,255,0.6); flex-shrink: 0; }
+
+    /* floating chips around phone */
+    .phone-chip {
+      position: absolute;
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 14px;
+      box-shadow: var(--shadow-md);
+      font-size: 12px;
+    }
+    .chip-1 { top: 20%; right: -80px; }
+    .chip-2 { bottom: 28%; left: -90px; }
+    .chip-label { color: var(--ink-3); font-size: 11px; margin-bottom: 2px; }
+    .chip-value { font-size: 16px; font-weight: 700; color: var(--ink); }
+
+    @media(max-width:1100px){
+      .chip-1, .chip-2 { display: none; }
+    }
+    @media(max-width:900px){
+      .phone { width: 260px; }
+    }
+
+    /* ──────────────────────────────────────── */
+    /* SOCIAL PROOF STRIP */
+    /* ──────────────────────────────────────── */
+    .proof-strip {
+      padding: 28px 0;
+      background: var(--white);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+    .proof-inner {
+      display: flex; align-items: center;
+      gap: 40px; flex-wrap: wrap; justify-content: center;
+    }
+    .proof-item {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 13px; color: var(--ink-3); font-weight: 500;
+    }
+    .proof-icon { font-size: 16px; }
+    .proof-num { font-weight: 700; color: var(--ink); font-size: 14px; }
+
+    /* ──────────────────────────────────────── */
+    /* PROBLEM */
+    /* ──────────────────────────────────────── */
+    .problem { background: var(--white); }
+    .problem-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+      margin-top: 56px;
+    }
+    @media(max-width:768px){ .problem-grid { grid-template-columns: 1fr; } }
+
+    .problem-card {
+      padding: 28px;
+      background: var(--cream);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+    }
+    .problem-emoji { font-size: 28px; margin-bottom: 16px; }
+    .problem-title { font-size: 16px; font-weight: 600; margin-bottom: 8px; color: var(--ink); }
+    .problem-text { font-size: 14px; color: var(--ink-3); line-height: 1.6; }
+
+    /* ──────────────────────────────────────── */
+    /* HOW IT WORKS */
+    /* ──────────────────────────────────────── */
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 32px;
+      margin-top: 56px;
+    }
+    @media(max-width:900px){ .steps-grid { grid-template-columns: 1fr 1fr; } }
+    @media(max-width:540px){ .steps-grid { grid-template-columns: 1fr; } }
+
+    .step-num {
+      width: 40px; height: 40px;
+      background: var(--indigo-tint);
+      border-radius: var(--radius-sm);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px; font-weight: 700; color: var(--indigo);
+      margin-bottom: 20px;
+    }
+    .step-title { font-size: 16px; font-weight: 600; margin-bottom: 8px; }
+    .step-text { font-size: 14px; color: var(--ink-3); line-height: 1.6; }
+    .step-connector {
+      display: none;
+    }
+
+    /* ──────────────────────────────────────── */
+    /* CAPABILITIES */
+    /* ──────────────────────────────────────── */
+    .caps-section { background: var(--cream-alt); }
+    .caps-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 16px;
+      margin-top: 56px;
+    }
+    .cap-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      transition: transform 0.25s var(--ease), box-shadow 0.25s var(--ease);
+      position: relative; overflow: hidden;
+    }
+    .cap-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    }
+    .cap-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .cap-card-icon {
+      width: 48px; height: 48px;
+      border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px;
+      margin-bottom: 16px;
+    }
+    .cap-card-title { font-size: 17px; font-weight: 600; margin-bottom: 6px; }
+    .cap-card-desc { font-size: 14px; color: var(--ink-3); line-height: 1.55; margin-bottom: 20px; }
+
+    .cap-card-score {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 8px;
+    }
+    .cap-card-score-label { font-size: 12px; color: var(--ink-4); font-weight: 500; }
+    .cap-card-score-val { font-size: 13px; font-weight: 700; }
+    .cap-card-bar { height: 5px; border-radius: 3px; background: var(--cream-alt); overflow: hidden; }
+    .cap-card-bar-fill { height: 100%; border-radius: 3px; }
+
+    /* per-capability theming */
+    .cap--discipline  .cap-card-icon { background: rgba(79,70,229,0.10); }
+    .cap--discipline::before { background: var(--c-discipline); }
+    .cap--discipline .cap-card-bar-fill, .cap--discipline .cap-card-score-val { background: var(--c-discipline); color: var(--c-discipline); }
+
+    .cap--clean  .cap-card-icon { background: rgba(14,165,233,0.10); }
+    .cap--clean::before { background: var(--c-clean); }
+    .cap--clean .cap-card-bar-fill { background: var(--c-clean); }
+    .cap--clean .cap-card-score-val { color: var(--c-clean); }
+
+    .cap--routine  .cap-card-icon { background: rgba(139,92,246,0.10); }
+    .cap--routine::before { background: var(--c-routine); }
+    .cap--routine .cap-card-bar-fill { background: var(--c-routine); }
+    .cap--routine .cap-card-score-val { color: var(--c-routine); }
+
+    .cap--resp  .cap-card-icon { background: rgba(245,158,11,0.10); }
+    .cap--resp::before { background: var(--c-resp); }
+    .cap--resp .cap-card-bar-fill { background: var(--c-resp); }
+    .cap--resp .cap-card-score-val { color: var(--c-resp); }
+
+    .cap--org  .cap-card-icon { background: rgba(16,185,129,0.10); }
+    .cap--org::before { background: var(--c-org); }
+    .cap--org .cap-card-bar-fill { background: var(--c-org); }
+    .cap--org .cap-card-score-val { color: var(--c-org); }
+
+    .cap--behavior  .cap-card-icon { background: rgba(244,63,94,0.10); }
+    .cap--behavior::before { background: var(--c-behavior); }
+    .cap--behavior .cap-card-bar-fill { background: var(--c-behavior); }
+    .cap--behavior .cap-card-score-val { color: var(--c-behavior); }
+
+    .cap--household  .cap-card-icon { background: rgba(249,115,22,0.10); }
+    .cap--household::before { background: var(--c-household); }
+    .cap--household .cap-card-bar-fill { background: var(--c-household); }
+    .cap--household .cap-card-score-val { color: var(--c-household); }
+
+    /* ──────────────────────────────────────── */
+    /* AI COACH */
+    /* ──────────────────────────────────────── */
+    .ai-section { background: var(--white); }
+    .ai-inner {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 64px; align-items: center;
+    }
+    @media(max-width:768px){ .ai-inner { grid-template-columns: 1fr; } }
+
+    .ai-text .eyebrow { margin-bottom: 16px; }
+    .ai-text h2 { margin-bottom: 20px; }
+    .ai-text .lead { margin-bottom: 32px; }
+
+    .ai-traits { display: flex; flex-direction: column; gap: 16px; }
+    .ai-trait { display: flex; gap: 14px; align-items: flex-start; }
+    .ai-trait-icon {
+      width: 36px; height: 36px; flex-shrink: 0;
+      background: var(--indigo-tint);
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px;
+    }
+    .ai-trait-title { font-size: 14px; font-weight: 600; margin-bottom: 2px; }
+    .ai-trait-text  { font-size: 13px; color: var(--ink-3); line-height: 1.5; }
+
+    /* Chat bubbles */
+    .chat-window {
+      background: var(--cream);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 24px;
+      display: flex; flex-direction: column; gap: 14px;
+    }
+    .chat-header {
+      display: flex; align-items: center; gap: 10px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 4px;
+    }
+    .chat-avatar {
+      width: 36px; height: 36px;
+      background: var(--ink);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px; color: #fff; font-weight: 800;
+    }
+    .chat-ai-name { font-size: 14px; font-weight: 600; }
+    .chat-ai-status { font-size: 11px; color: var(--c-org); font-weight: 500; }
+
+    .bubble {
+      max-width: 85%;
+      padding: 12px 16px;
+      border-radius: 18px;
+      font-size: 14px; line-height: 1.55;
+    }
+    .bubble-ai {
+      background: var(--white);
+      border: 1px solid var(--border);
+      color: var(--ink-2);
+      border-bottom-left-radius: 6px;
+      box-shadow: var(--shadow-xs);
+      align-self: flex-start;
+    }
+    .bubble-user {
+      background: var(--ink);
+      color: #fff;
+      border-bottom-right-radius: 6px;
+      align-self: flex-end;
+    }
+    .bubble-meta {
+      font-size: 11px; color: var(--ink-4);
+      margin-top: 4px;
+    }
+    .bubble-ai .bubble-meta { text-align: left; }
+    .bubble-user .bubble-meta { text-align: right; color: rgba(255,255,255,0.4); }
+
+    .insight-pill {
+      align-self: flex-start;
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(79,70,229,0.07);
+      border: 1px solid rgba(79,70,229,0.15);
+      border-radius: var(--radius-full);
+      padding: 7px 14px;
+      font-size: 13px; color: var(--indigo); font-weight: 500;
+    }
+
+    /* ──────────────────────────────────────── */
+    /* DASHBOARD PREVIEW */
+    /* ──────────────────────────────────────── */
+    .dashboard-section { background: var(--cream-alt); }
+    .dashboard-inner {
+      display: grid; grid-template-columns: 1fr 1.1fr;
+      gap: 48px; align-items: center;
+    }
+    @media(max-width:900px){ .dashboard-inner { grid-template-columns: 1fr; } }
+
+    .dash-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 28px;
+      box-shadow: var(--shadow-sm);
+    }
+    .dash-card-title {
+      font-size: 14px; font-weight: 600; color: var(--ink);
+      margin-bottom: 4px;
+    }
+    .dash-card-sub { font-size: 12px; color: var(--ink-4); margin-bottom: 20px; }
+    .radar-wrap { height: 260px; position: relative; }
+
+    .stat-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+    .stat-item {
+      background: var(--cream);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+    }
+    .stat-label { font-size: 11px; color: var(--ink-4); font-weight: 500; margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.04em; }
+    .stat-value { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; }
+    .stat-change { font-size: 11px; font-weight: 600; margin-top: 2px; }
+    .stat-up { color: var(--c-org); }
+
+    .daily-reflection {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      margin-top: 16px;
+    }
+    .reflection-label {
+      font-size: 11px; font-weight: 600; text-transform: uppercase;
+      letter-spacing: 0.08em; color: var(--ink-4); margin-bottom: 12px;
+    }
+    .reflection-text { font-size: 14px; color: var(--ink-2); line-height: 1.55; font-style: italic; }
+
+    /* ──────────────────────────────────────── */
+    /* TESTIMONIALS */
+    /* ──────────────────────────────────────── */
+    .testi-section { background: var(--white); }
+    .testi-grid {
+      display: grid; grid-template-columns: repeat(3,1fr);
+      gap: 20px; margin-top: 56px;
+    }
+    @media(max-width:768px){ .testi-grid { grid-template-columns: 1fr; } }
+
+    .testi-card {
+      background: var(--cream);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+    }
+    .testi-stars { color: #F59E0B; font-size: 14px; margin-bottom: 14px; }
+    .testi-text { font-size: 15px; color: var(--ink-2); line-height: 1.6; margin-bottom: 18px; font-style: italic; }
+    .testi-author { display: flex; align-items: center; gap: 10px; }
+    .testi-avatar {
+      width: 36px; height: 36px; border-radius: 50%;
+      font-size: 14px; font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+      color: #fff;
+    }
+    .testi-name { font-size: 13px; font-weight: 600; }
+    .testi-role { font-size: 12px; color: var(--ink-4); }
+
+    /* ──────────────────────────────────────── */
+    /* WAITLIST */
+    /* ──────────────────────────────────────── */
+    .waitlist {
+      background: var(--ink);
+      padding: 96px 0;
+    }
+    .waitlist-inner { text-align: center; max-width: 560px; margin: 0 auto; }
+    .waitlist h2 { color: #fff; margin-bottom: 16px; }
+    .waitlist .lead { color: rgba(255,255,255,0.55); margin-bottom: 40px; }
+
+    .waitlist-form {
+      display: flex; gap: 10px;
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: var(--radius-full);
+      padding: 6px 6px 6px 20px;
+    }
+    @media(max-width:540px){ .waitlist-form { flex-direction: column; border-radius: var(--radius-lg); padding: 16px; } }
+
+    .waitlist-input {
+      flex: 1; background: transparent; border: none; outline: none;
+      font-size: 15px; font-family: inherit; color: #fff;
+    }
+    .waitlist-input::placeholder { color: rgba(255,255,255,0.30); }
+
+    .waitlist-note { font-size: 13px; color: rgba(255,255,255,0.30); margin-top: 14px; }
+    .waitlist-social { display: flex; justify-content: center; gap: 32px; margin-top: 48px; }
+    .waitlist-stat .stat-value { color: #fff; font-size: 28px; }
+    .waitlist-stat .stat-label { color: rgba(255,255,255,0.40); font-size: 13px; margin-top: 2px; text-transform: none; letter-spacing: 0; }
+
+    /* ──────────────────────────────────────── */
+    /* FOOTER */
+    /* ──────────────────────────────────────── */
+    footer {
+      background: var(--ink);
+      padding: 48px 0 32px;
+      border-top: 1px solid rgba(255,255,255,0.06);
+    }
+    .footer-inner {
+      display: flex; align-items: flex-start; justify-content: space-between;
+      gap: 32px; flex-wrap: wrap; margin-bottom: 40px;
+    }
+    .footer-brand .nav-logo-mark { background: rgba(255,255,255,0.08); }
+    .footer-brand .nav-logo { color: rgba(255,255,255,0.85); margin-bottom: 10px; }
+    .footer-brand-text { font-size: 13px; color: rgba(255,255,255,0.35); max-width: 220px; line-height: 1.55; }
+    .footer-col-title { font-size: 12px; font-weight: 600; color: rgba(255,255,255,0.5); letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 14px; }
+    .footer-links { display: flex; flex-direction: column; gap: 10px; }
+    .footer-links a { font-size: 14px; color: rgba(255,255,255,0.40); transition: color 0.15s; }
+    .footer-links a:hover { color: rgba(255,255,255,0.80); }
+    .footer-bottom { border-top: 1px solid rgba(255,255,255,0.06); padding-top: 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+    .footer-copy { font-size: 13px; color: rgba(255,255,255,0.25); }
+
+    /* ──────────────────────────────────────── */
+    /* SCROLL ANIMATIONS */
+    /* ──────────────────────────────────────── */
+    .reveal {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.65s var(--ease), transform 0.65s var(--ease);
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .reveal-delay-1 { transition-delay: 0.08s; }
+    .reveal-delay-2 { transition-delay: 0.16s; }
+    .reveal-delay-3 { transition-delay: 0.24s; }
+    .reveal-delay-4 { transition-delay: 0.32s; }
+
+    /* ──────────────────────────────────────── */
+    /* SCROLLBAR */
+    /* ──────────────────────────────────────── */
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: var(--cream); }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--ink-4); }
+  </style>
+</head>
+<body>
+
+  <!-- ═══════════════ NAVBAR ═══════════════ -->
+  <nav class="navbar">
+    <div class="wrap">
+      <a href="#" class="nav-logo">
+        <div class="nav-logo-mark">F</div>
+        Forma
+      </a>
+      <ul class="nav-links">
+        <li><a href="#capabilities">Способности</a></li>
+        <li><a href="#ai-coach">AI Coach</a></li>
+        <li><a href="#dashboard">Дашборд</a></li>
+        <li><a href="#waitlist">Присоединиться</a></li>
+      </ul>
+      <div class="nav-cta">
+        <a href="#waitlist" class="btn btn-primary btn-sm">Записаться в лист ожидания</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ═══════════════ HERO ═══════════════ -->
+  <section class="hero">
+    <div class="hero-bg-blob hero-bg-blob-1"></div>
+    <div class="hero-bg-blob hero-bg-blob-2"></div>
+    <div class="wrap" style="width:100%;">
+      <div class="hero-inner">
+
+        <!-- Text -->
+        <div class="hero-text">
+          <div class="hero-label reveal">
+            <span class="hero-label-dot"></span>
+            AI-приложение для личного развития
+          </div>
+          <h1 class="display hero-title reveal reveal-delay-1">
+            Развивайте не только привычки.<br>
+            Развивайте <em>повседневную зрелость.</em>
+          </h1>
+          <p class="hero-sub reveal reveal-delay-2">
+            Forma отслеживает и развивает реальные жизненные способности — дисциплину, аккуратность, самоорганизацию и культуру повседневной жизни. Не ещё один трекер. Цифровое пространство для осознанного роста.
+          </p>
+          <div class="hero-cta reveal reveal-delay-3">
+            <a href="#waitlist" class="btn btn-primary btn-lg">Записаться в лист ожидания</a>
+            <a href="#dashboard" class="btn btn-outline btn-lg">Посмотреть дашборд</a>
+          </div>
+          <p class="hero-cta-note reveal reveal-delay-4">Бесплатный ранний доступ · Без спама · Выход в Q3 2026</p>
+        </div>
+
+        <!-- Phone Mockup -->
+        <div class="phone-wrap reveal reveal-delay-2">
+          <div class="phone-chip chip-1">
+            <div class="chip-label">Рост за неделю</div>
+            <div class="chip-value" style="color:var(--c-org);">↑ 12%</div>
+          </div>
+          <div class="phone-chip chip-2">
+            <div class="chip-label">Общий индекс</div>
+            <div class="chip-value">78 / 100</div>
+          </div>
+          <div class="phone">
+            <div class="phone-screen">
+              <div class="phone-notch"></div>
+              <div class="phone-content">
+                <div class="phone-header">
+                  <div class="phone-date">Чт, 15 мая 2026</div>
+                  <div class="phone-score-pill">78 / 100</div>
+                </div>
+                <div class="phone-greeting">Доброе утро, Маржан</div>
+                <div class="phone-subtitle">Ваш прогресс за сегодня</div>
+                <div class="cap-list">
+                  <div class="cap-row">
+                    <div class="cap-icon" style="background:rgba(79,70,229,0.15);">🎯</div>
+                    <div class="cap-info">
+                      <div class="cap-name">Дисциплина</div>
+                      <div class="cap-bar-track">
+                        <div class="cap-bar-fill" style="width:85%;background:var(--c-discipline)"></div>
+                      </div>
+                    </div>
+                    <div class="cap-score" style="color:var(--c-discipline)">85</div>
+                  </div>
+                  <div class="cap-row">
+                    <div class="cap-icon" style="background:rgba(14,165,233,0.15);">✨</div>
+                    <div class="cap-info">
+                      <div class="cap-name">Аккуратность</div>
+                      <div class="cap-bar-track">
+                        <div class="cap-bar-fill" style="width:72%;background:var(--c-clean)"></div>
+                      </div>
+                    </div>
+                    <div class="cap-score" style="color:var(--c-clean)">72</div>
+                  </div>
+                  <div class="cap-row">
+                    <div class="cap-icon" style="background:rgba(16,185,129,0.15);">🗂️</div>
+                    <div class="cap-info">
+                      <div class="cap-name">Самоорганизация</div>
+                      <div class="cap-bar-track">
+                        <div class="cap-bar-fill" style="width:80%;background:var(--c-org)"></div>
+                      </div>
+                    </div>
+                    <div class="cap-score" style="color:var(--c-org)">80</div>
+                  </div>
+                  <div class="cap-row">
+                    <div class="cap-icon" style="background:rgba(245,158,11,0.15);">🤝</div>
+                    <div class="cap-info">
+                      <div class="cap-name">Ответственность</div>
+                      <div class="cap-bar-track">
+                        <div class="cap-bar-fill" style="width:68%;background:var(--c-resp)"></div>
+                      </div>
+                    </div>
+                    <div class="cap-score" style="color:var(--c-resp)">68</div>
+                  </div>
+                  <div class="cap-row">
+                    <div class="cap-icon" style="background:rgba(139,92,246,0.15);">🌙</div>
+                    <div class="cap-info">
+                      <div class="cap-name">Режим</div>
+                      <div class="cap-bar-track">
+                        <div class="cap-bar-fill" style="width:77%;background:var(--c-routine)"></div>
+                      </div>
+                    </div>
+                    <div class="cap-score" style="color:var(--c-routine)">77</div>
+                  </div>
+                  <div class="cap-row">
+                    <div class="cap-icon" style="background:rgba(244,63,94,0.12);">🤲</div>
+                    <div class="cap-info">
+                      <div class="cap-name">Культура поведения</div>
+                      <div class="cap-bar-track">
+                        <div class="cap-bar-fill" style="width:90%;background:var(--c-behavior)"></div>
+                      </div>
+                    </div>
+                    <div class="cap-score" style="color:var(--c-behavior)">90</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════ SOCIAL PROOF ═══════════════ -->
+  <div class="proof-strip">
+    <div class="wrap">
+      <div class="proof-inner">
+        <div class="proof-item"><span class="proof-icon">👥</span><span class="proof-num">2 400+</span>в листе ожидания</div>
+        <div class="proof-item"><span class="proof-icon">⭐</span><span class="proof-num">4.9 / 5</span>оценка бета-пользователей</div>
+        <div class="proof-item"><span class="proof-icon">🏆</span>Anthropic Hackathon 2026</div>
+        <div class="proof-item"><span class="proof-icon">📱</span>iOS · Android · Web</div>
+        <div class="proof-item"><span class="proof-icon">🔒</span>GDPR-совместимо</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ PROBLEM ═══════════════ -->
+  <section class="problem" id="problem">
+    <div class="wrap">
+      <div class="section-head section-head-center reveal">
+        <div class="eyebrow" style="margin-bottom:16px;">Почему Forma</div>
+        <h2>Привычки — это не зрелость</h2>
+        <p class="lead">Большинство приложений считают галочки. Forma измеряет то, что действительно важно — насколько вы организованы, аккуратны и ответственны в повседневной жизни.</p>
+      </div>
+      <div class="problem-grid">
+        <div class="problem-card reveal reveal-delay-1">
+          <div class="problem-emoji">😰</div>
+          <div class="problem-title">Productivity-приложения вызывают стресс</div>
+          <div class="problem-text">Бесконечные списки задач, уведомления и счётчики серий создают тревогу, а не прогресс. Вы чувствуете себя неудачником, если пропустили один день.</div>
+        </div>
+        <div class="problem-card reveal reveal-delay-2">
+          <div class="problem-emoji">🔄</div>
+          <div class="problem-title">Привычки ≠ Жизненная зрелость</div>
+          <div class="problem-text">Выпить воду и лечь спать в 23:00 — это хорошо. Но это не то же самое, что развитая ответственность, аккуратность и культура повседневной жизни.</div>
+        </div>
+        <div class="problem-card reveal reveal-delay-3">
+          <div class="problem-emoji">🧘</div>
+          <div class="problem-title">Людям нужен более человечный подход</div>
+          <div class="problem-text">Развитие личности — это не гонка и не соревнование. Это спокойный, последовательный процесс, которому нужна поддержка, а не давление.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════ HOW IT WORKS ═══════════════ -->
+  <section id="how-it-works">
+    <div class="wrap">
+      <div class="section-head section-head-center reveal">
+        <div class="eyebrow" style="margin-bottom:16px;">Как это работает</div>
+        <h2>Просто. Спокойно. Последовательно.</h2>
+        <p class="lead">Форма встраивается в вашу жизнь, а не требует жить ради неё. Несколько минут в день — заметный рост за месяц.</p>
+      </div>
+      <div class="steps-grid">
+        <div class="reveal reveal-delay-1">
+          <div class="step-num">1</div>
+          <div class="step-title">Ежедневный чек-ин</div>
+          <div class="step-text">3–5 минут утром или вечером. Оцените своё состояние по каждой способности. Forma запоминает паттерны.</div>
+        </div>
+        <div class="reveal reveal-delay-2">
+          <div class="step-num">2</div>
+          <div class="step-title">AI-рефлексия</div>
+          <div class="step-text">Forma задаёт мягкие вопросы, помогает осознать, где вы теряете баланс, и предлагает конкретные шаги без осуждения.</div>
+        </div>
+        <div class="reveal reveal-delay-3">
+          <div class="step-num">3</div>
+          <div class="step-title">Аналитика способностей</div>
+          <div class="step-text">Радар-чарт, тренды, сравнение с собой на прошлой неделе. Видите, где растёте, а где стоите на месте.</div>
+        </div>
+        <div class="reveal reveal-delay-4">
+          <div class="step-num">4</div>
+          <div class="step-title">Инсайты каждый день</div>
+          <div class="step-text">Персонализированные наблюдения от AI о вашем прогрессе. Не советы из интернета — выводы о конкретно вашей ситуации.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════ CAPABILITIES ═══════════════ -->
+  <section class="caps-section" id="capabilities">
+    <div class="wrap">
+      <div class="section-head section-head-center reveal">
+        <div class="eyebrow" style="margin-bottom:16px;">Система способностей</div>
+        <h2>7 измерений повседневной зрелости</h2>
+        <p class="lead">Каждая способность — отдельный показатель, который можно измерить и вырастить. Вместе они формируют полный портрет вашей жизненной организованности.</p>
+      </div>
+      <div class="caps-grid">
+
+        <div class="cap-card cap--discipline reveal reveal-delay-1">
+          <div class="cap-card-icon">🎯</div>
+          <div class="cap-card-title">Дисциплина</div>
+          <div class="cap-card-desc">Способность следовать намеченному плану даже при отсутствии внешнего контроля. Делать, что должен, когда должен.</div>
+          <div class="cap-card-score">
+            <span class="cap-card-score-label">Средний показатель</span>
+            <span class="cap-card-score-val">78 / 100</span>
+          </div>
+          <div class="cap-card-bar"><div class="cap-card-bar-fill" style="width:78%"></div></div>
+        </div>
+
+        <div class="cap-card cap--clean reveal reveal-delay-2">
+          <div class="cap-card-icon">✨</div>
+          <div class="cap-card-title">Аккуратность</div>
+          <div class="cap-card-desc">Поддержание порядка в пространстве, вещах и внешнем виде. Осознанное отношение к чистоте как к форме уважения к себе.</div>
+          <div class="cap-card-score">
+            <span class="cap-card-score-label">Средний показатель</span>
+            <span class="cap-card-score-val">72 / 100</span>
+          </div>
+          <div class="cap-card-bar"><div class="cap-card-bar-fill" style="width:72%"></div></div>
+        </div>
+
+        <div class="cap-card cap--routine reveal reveal-delay-3">
+          <div class="cap-card-icon">🌙</div>
+          <div class="cap-card-title">Режим и гигиена</div>
+          <div class="cap-card-desc">Стабильное расписание сна, питания и личной гигиены. Ритм жизни как фундамент любого другого роста.</div>
+          <div class="cap-card-score">
+            <span class="cap-card-score-label">Средний показатель</span>
+            <span class="cap-card-score-val">80 / 100</span>
+          </div>
+          <div class="cap-card-bar"><div class="cap-card-bar-fill" style="width:80%"></div></div>
+        </div>
+
+        <div class="cap-card cap--resp reveal reveal-delay-1">
+          <div class="cap-card-icon">🤝</div>
+          <div class="cap-card-title">Ответственность</div>
+          <div class="cap-card-desc">Принятие последствий своих решений. Выполнение обязательств перед собой и другими в срок и в полном объёме.</div>
+          <div class="cap-card-score">
+            <span class="cap-card-score-label">Средний показатель</span>
+            <span class="cap-card-score-val">68 / 100</span>
+          </div>
+          <div class="cap-card-bar"><div class="cap-card-bar-fill" style="width:68%"></div></div>
+        </div>
+
+        <div class="cap-card cap--org reveal reveal-delay-2">
+          <div class="cap-card-icon">🗂️</div>
+          <div class="cap-card-title">Самоорганизация</div>
+          <div class="cap-card-desc">Умение планировать день, управлять задачами и распределять ресурсы так, чтобы не терять нити ни в чём важном.</div>
+          <div class="cap-card-score">
+            <span class="cap-card-score-label">Средний показатель</span>
+            <span class="cap-card-score-val">75 / 100</span>
+          </div>
+          <div class="cap-card-bar"><div class="cap-card-bar-fill" style="width:75%"></div></div>
+        </div>
+
+        <div class="cap-card cap--behavior reveal reveal-delay-3">
+          <div class="cap-card-icon">🤲</div>
+          <div class="cap-card-title">Культура поведения</div>
+          <div class="cap-card-desc">Уважение к окружающим, деловой этикет, тактичность в общении. То, как вы проявляете себя в социальном пространстве.</div>
+          <div class="cap-card-score">
+            <span class="cap-card-score-label">Средний показатель</span>
+            <span class="cap-card-score-val">88 / 100</span>
+          </div>
+          <div class="cap-card-bar"><div class="cap-card-bar-fill" style="width:88%"></div></div>
+        </div>
+
+        <div class="cap-card cap--household reveal reveal-delay-1">
+          <div class="cap-card-icon">🏠</div>
+          <div class="cap-card-title">Бытовая самостоятельность</div>
+          <div class="cap-card-desc">Способность управлять домашним пространством, finances, готовить, убирать — не как обязанность, а как навык взрослого человека.</div>
+          <div class="cap-card-score">
+            <span class="cap-card-score-label">Средний показатель</span>
+            <span class="cap-card-score-val">65 / 100</span>
+          </div>
+          <div class="cap-card-bar"><div class="cap-card-bar-fill" style="width:65%"></div></div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════ AI COACH ═══════════════ -->
+  <section class="ai-section" id="ai-coach">
+    <div class="wrap">
+      <div class="ai-inner">
+
+        <!-- Chat window -->
+        <div class="chat-window reveal">
+          <div class="chat-header">
+            <div class="chat-avatar">F</div>
+            <div>
+              <div class="chat-ai-name">Forma AI</div>
+              <div class="chat-ai-status">● Online — ваш личный наставник</div>
+            </div>
+          </div>
+
+          <div class="insight-pill">💡 Инсайт дня</div>
+
+          <div style="align-self:flex-start;">
+            <div class="bubble bubble-ai">
+              Сегодня ваша дисциплина снизилась на 8 пунктов. Я заметил, что в дни, когда режим сна нарушается, этот показатель падает в среднем на 11%. Хотите поговорить об этом?
+            </div>
+            <div class="bubble-meta">Forma AI · 08:32</div>
+          </div>
+
+          <div style="align-self:flex-end;">
+            <div class="bubble bubble-user">
+              Да, вчера лёг поздно. Не мог остановить работу.
+            </div>
+            <div class="bubble-meta">Вы · 08:34</div>
+          </div>
+
+          <div style="align-self:flex-start;">
+            <div class="bubble bubble-ai">
+              Это знакомо. Трудоголизм и дисциплина — соседние, но разные качества. Попробуем сегодня вечером поставить мягкое напоминание за 30 минут до желаемого времени сна?
+            </div>
+            <div class="bubble-meta">Forma AI · 08:35</div>
+          </div>
+
+          <div style="align-self:flex-start;">
+            <div class="bubble bubble-ai" style="background: rgba(79,70,229,0.06); border-color: rgba(79,70,229,0.15);">
+              <strong style="color:var(--indigo);">📈 Хорошая новость:</strong> Вы показываете устойчивый рост аккуратности и самоорганизации уже 3 недели подряд. Это настоящий прогресс.
+            </div>
+            <div class="bubble-meta">Forma AI · 08:35</div>
+          </div>
+        </div>
+
+        <!-- Text -->
+        <div class="ai-text reveal reveal-delay-2">
+          <div class="eyebrow">AI Coach</div>
+          <h2 style="margin-top:16px;">AI не осуждает.<br>AI помогает расти.</h2>
+          <p class="lead" style="margin-top:16px;margin-bottom:32px;">
+            Forma не говорит вам, что вы сделали не так. Forma задаёт правильные вопросы, замечает паттерны и предлагает маленькие шаги вперёд — с теплотой и без давления.
+          </p>
+          <div class="ai-traits">
+            <div class="ai-trait">
+              <div class="ai-trait-icon">🔍</div>
+              <div>
+                <div class="ai-trait-title">Замечает паттерны</div>
+                <div class="ai-trait-text">AI видит связи, которые вы не замечаете: как плохой сон влияет на дисциплину, а беспорядок — на тревожность.</div>
+              </div>
+            </div>
+            <div class="ai-trait">
+              <div class="ai-trait-icon">💬</div>
+              <div>
+                <div class="ai-trait-title">Говорит на вашем языке</div>
+                <div class="ai-trait-text">Без корпоративных советов и шаблонных фраз. Только то, что актуально именно для вас и именно сейчас.</div>
+              </div>
+            </div>
+            <div class="ai-trait">
+              <div class="ai-trait-icon">🎯</div>
+              <div>
+                <div class="ai-trait-title">Предлагает маленькие шаги</div>
+                <div class="ai-trait-text">Не «кардинально измени жизнь», а одно конкретное действие на завтра, которое реально выполнить.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════ DASHBOARD PREVIEW ═══════════════ -->
+  <section class="dashboard-section" id="dashboard">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <div class="eyebrow" style="margin-bottom:16px;">Дашборд</div>
+        <h2>Ваш прогресс — как на ладони</h2>
+        <p class="lead" style="margin-top:12px;">Радар способностей, еженедельные тренды и ежедневные рефлексии в одном спокойном пространстве.</p>
+      </div>
+      <div class="dashboard-inner">
+
+        <!-- Radar card -->
+        <div class="dash-card reveal">
+          <div class="dash-card-title">Radar способностей</div>
+          <div class="dash-card-sub">Сравнение: эта неделя vs прошлая</div>
+          <div class="radar-wrap">
+            <canvas id="radarChart"></canvas>
+          </div>
+          <div class="daily-reflection">
+            <div class="reflection-label">Рефлексия дня</div>
+            <div class="reflection-text">«Сегодня я заметила, что стала спокойнее реагировать на изменения в планах. Это прогресс по ответственности — меньше паники, больше действий.»</div>
+          </div>
+        </div>
+
+        <!-- Stats -->
+        <div class="reveal reveal-delay-2">
+          <div class="stat-row">
+            <div class="stat-item">
+              <div class="stat-label">Индекс зрелости</div>
+              <div class="stat-value">78</div>
+              <div class="stat-change stat-up">↑ 4 за неделю</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-label">Дней подряд</div>
+              <div class="stat-value">21</div>
+              <div class="stat-change stat-up">Лучший результат</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-label">Самый сильный</div>
+              <div class="stat-value" style="font-size:16px;color:var(--c-behavior);">Культура</div>
+              <div class="stat-change" style="color:var(--ink-4);">90 / 100</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-label">Зона роста</div>
+              <div class="stat-value" style="font-size:16px;color:var(--c-household);">Быт</div>
+              <div class="stat-change" style="color:var(--ink-4);">65 / 100</div>
+            </div>
+          </div>
+
+          <!-- Weekly chart -->
+          <div class="dash-card" style="margin-top:16px;">
+            <div class="dash-card-title">Рост за 7 дней</div>
+            <div class="dash-card-sub">Общий индекс зрелости</div>
+            <div style="height:120px;">
+              <canvas id="weeklyChart"></canvas>
+            </div>
+          </div>
+
+          <!-- Top insights -->
+          <div style="margin-top:16px;display:flex;flex-direction:column;gap:10px;">
+            <div style="background:var(--white);border:1px solid var(--border);border-radius:var(--radius-md);padding:14px 16px;display:flex;gap:12px;align-items:flex-start;">
+              <span style="font-size:18px;">📈</span>
+              <div>
+                <div style="font-size:13px;font-weight:600;margin-bottom:3px;">Дисциплина растёт 3 недели</div>
+                <div style="font-size:12px;color:var(--ink-3);">+18 пунктов с начала апреля. Продолжайте!</div>
+              </div>
+            </div>
+            <div style="background:var(--white);border:1px solid var(--border);border-radius:var(--radius-md);padding:14px 16px;display:flex;gap:12px;align-items:flex-start;">
+              <span style="font-size:18px;">💡</span>
+              <div>
+                <div style="font-size:13px;font-weight:600;margin-bottom:3px;">Режим влияет на всё остальное</div>
+                <div style="font-size:12px;color:var(--ink-3);">В дни со стабильным сном все показатели выше на 12%.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════ TESTIMONIALS ═══════════════ -->
+  <section class="testi-section">
+    <div class="wrap">
+      <div class="section-head section-head-center reveal">
+        <div class="eyebrow" style="margin-bottom:16px;">Отзывы бета-пользователей</div>
+        <h2>Что говорят первые пользователи</h2>
+      </div>
+      <div class="testi-grid">
+        <div class="testi-card reveal reveal-delay-1">
+          <div class="testi-stars">★★★★★</div>
+          <div class="testi-text">«Наконец-то приложение, которое не давит и не вызывает чувство вины. Forma помогает мне видеть себя честно — и это мотивирует больше, чем любые стрики.»</div>
+          <div class="testi-author">
+            <div class="testi-avatar" style="background:var(--c-discipline);">А</div>
+            <div>
+              <div class="testi-name">Айша Касымова</div>
+              <div class="testi-role">UX Designer, 28 лет</div>
+            </div>
+          </div>
+        </div>
+        <div class="testi-card reveal reveal-delay-2">
+          <div class="testi-stars">★★★★★</div>
+          <div class="testi-text">«Я пробовал Notion, Obsidian, множество трекеров. Forma — первое, что действительно осталось в моей жизни. Три месяца без пропусков. Это что-то значит.»</div>
+          <div class="testi-author">
+            <div class="testi-avatar" style="background:var(--c-org);">Т</div>
+            <div>
+              <div class="testi-name">Тимур Ахметов</div>
+              <div class="testi-role">Основатель стартапа, 34 года</div>
+            </div>
+          </div>
+        </div>
+        <div class="testi-card reveal reveal-delay-3">
+          <div class="testi-stars">★★★★★</div>
+          <div class="testi-text">«Поставила дочери на телефон — она сама начала следить за своей аккуратностью и режимом. Без скандалов. Просто потому что приложение показывает прогресс.»</div>
+          <div class="testi-author">
+            <div class="testi-avatar" style="background:var(--c-behavior);">М</div>
+            <div>
+              <div class="testi-name">Мария Иванова</div>
+              <div class="testi-role">Мама подростка, 41 год</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════ WAITLIST ═══════════════ -->
+  <section class="waitlist" id="waitlist">
+    <div class="wrap">
+      <div class="waitlist-inner">
+        <div class="eyebrow" style="color:rgba(255,255,255,0.35);margin-bottom:20px;">Ранний доступ</div>
+        <h2>Готовы начать развиваться<br>спокойно и последовательно?</h2>
+        <p class="lead">Forma выходит в Q3 2026. Запишитесь в лист ожидания — получите бесплатный доступ на 3 месяца и возможность повлиять на продукт.</p>
+        <form class="waitlist-form" onsubmit="handleWaitlist(event)">
+          <input class="waitlist-input" type="email" placeholder="Ваш email" required id="emailInput">
+          <button type="submit" class="btn btn-indigo">Записаться</button>
+        </form>
+        <p class="waitlist-note" id="waitlistMsg">Уже 2 400+ человек в листе ожидания · Без спама, только важные новости</p>
+        <div class="waitlist-social">
+          <div class="waitlist-stat">
+            <div class="stat-value">2 400+</div>
+            <div class="stat-label">в листе ожидания</div>
+          </div>
+          <div class="waitlist-stat">
+            <div class="stat-value">4.9★</div>
+            <div class="stat-label">оценка бета-версии</div>
+          </div>
+          <div class="waitlist-stat">
+            <div class="stat-value">Q3'26</div>
+            <div class="stat-label">дата релиза</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════ FOOTER ═══════════════ -->
+  <footer>
+    <div class="wrap">
+      <div class="footer-inner">
+        <div class="footer-brand">
+          <a href="#" class="nav-logo" style="color:rgba(255,255,255,0.8);">
+            <div class="nav-logo-mark">F</div>
+            Forma
+          </a>
+          <p class="footer-brand-text" style="margin-top:12px;">AI-приложение для развития повседневной зрелости и жизненной организованности.</p>
+        </div>
+        <div>
+          <div class="footer-col-title">Продукт</div>
+          <div class="footer-links">
+            <a href="#capabilities">Способности</a>
+            <a href="#ai-coach">AI Coach</a>
+            <a href="#dashboard">Дашборд</a>
+            <a href="#waitlist">Ранний доступ</a>
+          </div>
+        </div>
+        <div>
+          <div class="footer-col-title">Компания</div>
+          <div class="footer-links">
+            <a href="#">О нас</a>
+            <a href="#">Блог</a>
+            <a href="#">Карьера</a>
+            <a href="#">Пресс-кит</a>
+          </div>
+        </div>
+        <div>
+          <div class="footer-col-title">Поддержка</div>
+          <div class="footer-links">
+            <a href="#">FAQ</a>
+            <a href="#">Конфиденциальность</a>
+            <a href="#">Условия</a>
+            <a href="#">Связаться</a>
+          </div>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <div class="footer-copy">© 2026 Forma. Все права защищены.</div>
+        <div class="footer-copy">Сделано с ☕ и дисциплиной</div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ═══════════════ SCRIPTS ═══════════════ -->
+  <script>
+    /* ── Scroll reveal ── */
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); observer.unobserve(e.target); } });
+    }, { threshold: 0.12 });
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+    /* ── Waitlist ── */
+    function handleWaitlist(e) {
+      e.preventDefault();
+      const msg = document.getElementById('waitlistMsg');
+      document.getElementById('emailInput').value = '';
+      msg.textContent = '🎉 Вы в листе! Ждите письмо с деталями раннего доступа.';
+      msg.style.color = '#10B981';
+    }
+
+    /* ── Chart defaults ── */
+    Chart.defaults.font.family = "'Inter', sans-serif";
+    Chart.defaults.font.size = 11;
+
+    /* ── Radar Chart ── */
+    new Chart(document.getElementById('radarChart'), {
+      type: 'radar',
+      data: {
+        labels: ['Дисциплина', 'Аккуратность', 'Режим', 'Ответственность', 'Самоорг.', 'Культура', 'Быт'],
+        datasets: [
+          {
+            label: 'Эта неделя',
+            data: [85, 72, 80, 68, 75, 90, 65],
+            borderColor: '#4F46E5',
+            backgroundColor: 'rgba(79,70,229,0.10)',
+            borderWidth: 2,
+            pointBackgroundColor: '#4F46E5',
+            pointRadius: 4,
+            pointHoverRadius: 6,
+          },
+          {
+            label: 'Прошлая неделя',
+            data: [78, 65, 74, 60, 70, 86, 58],
+            borderColor: '#A1A1AA',
+            backgroundColor: 'rgba(161,161,170,0.06)',
+            borderWidth: 1.5,
+            borderDash: [4,3],
+            pointBackgroundColor: '#A1A1AA',
+            pointRadius: 3,
+            pointHoverRadius: 5,
+          }
+        ]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        scales: {
+          r: {
+            min: 0, max: 100, ticks: { stepSize: 25, display: false },
+            grid: { color: 'rgba(0,0,0,0.07)' },
+            angleLines: { color: 'rgba(0,0,0,0.07)' },
+            pointLabels: { color: '#71717A', font: { size: 11, weight: '500' } }
+          }
+        },
+        plugins: {
+          legend: {
+            display: true,
+            labels: { color: '#71717A', boxWidth: 12, boxHeight: 2, borderRadius: 2, useBorderRadius: true, padding: 16 }
+          },
+          tooltip: {
+            backgroundColor: '#fff',
+            titleColor: '#18181B',
+            bodyColor: '#71717A',
+            borderColor: '#E5E2DA',
+            borderWidth: 1,
+            padding: 12,
+            boxShadow: '0 4px 20px rgba(0,0,0,0.1)',
+          }
+        }
+      }
+    });
+
+    /* ── Weekly line chart ── */
+    new Chart(document.getElementById('weeklyChart'), {
+      type: 'line',
+      data: {
+        labels: ['Пн','Вт','Ср','Чт','Пт','Сб','Вс'],
+        datasets: [{
+          data: [70, 72, 71, 74, 76, 75, 78],
+          borderColor: '#4F46E5',
+          borderWidth: 2,
+          fill: true,
+          backgroundColor(ctx) {
+            const g = ctx.chart.ctx.createLinearGradient(0,0,0,110);
+            g.addColorStop(0, 'rgba(79,70,229,0.12)');
+            g.addColorStop(1, 'rgba(79,70,229,0)');
+            return g;
+          },
+          tension: 0.4,
+          pointBackgroundColor: '#4F46E5',
+          pointRadius: 4,
+          pointHoverRadius: 6,
+        }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            backgroundColor: '#fff', titleColor: '#18181B', bodyColor: '#71717A',
+            borderColor: '#E5E2DA', borderWidth: 1, padding: 10
+          }
+        },
+        scales: {
+          x: { grid: { display: false }, ticks: { color: '#A1A1AA' }, border: { display: false } },
+          y: {
+            min: 60, max: 90,
+            grid: { color: 'rgba(0,0,0,0.05)', drawBorder: false },
+            ticks: { color: '#A1A1AA', stepSize: 10 },
+            border: { display: false }
+          }
+        }
+      }
+    });
+  </script>
+
+</body>
+</html>

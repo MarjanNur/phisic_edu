@@ -1,0 +1,1154 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PhysEd Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+  <style>
+    /* ─── CSS VARIABLES (design.json → cssVariables) ─── */
+    :root {
+      --bg-base:          #08080F;
+      --bg-surface:       #0F0F1A;
+      --bg-elevated:      #151525;
+      --bg-overlay:       #1C1C2E;
+      --glass-fill:       rgba(255,255,255,0.04);
+      --glass-fill-hover: rgba(255,255,255,0.07);
+      --glass-border:     rgba(255,255,255,0.08);
+      --glass-border-hover: rgba(255,255,255,0.14);
+      --accent-primary:   #00D4FF;
+      --accent-primary-glow: rgba(0,212,255,0.25);
+      --accent-secondary: #FF2D6B;
+      --accent-secondary-glow: rgba(255,45,107,0.30);
+      --accent-purple:    #7B4FFF;
+      --accent-purple-glow: rgba(123,79,255,0.25);
+      --text-primary:     #FFFFFF;
+      --text-secondary:   #9090A8;
+      --text-muted:       #55556A;
+      --success:          #00E5A0;
+      --warning:          #FFB020;
+      --error:            #FF4560;
+      --radius-sm:   6px;
+      --radius-md:   10px;
+      --radius-card: 16px;
+      --radius-xl:   20px;
+      --radius-2xl:  28px;
+      --radius-full: 9999px;
+      --radius-btn:  8px;
+      --shadow-card: 0 4px 24px rgba(0,0,0,0.4), 0 1px 4px rgba(0,0,0,0.3);
+      --shadow-card-hover: 0 8px 40px rgba(0,0,0,0.5), 0 2px 8px rgba(0,0,0,0.4);
+      --shadow-glow:  0 0 24px rgba(255,45,107,0.4), 0 0 48px rgba(255,45,107,0.15);
+      --shadow-glow-cyan: 0 0 24px rgba(0,212,255,0.4), 0 0 48px rgba(0,212,255,0.15);
+      --ease-default: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-spring:  cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    /* ─── RESET ─── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', -apple-system, sans-serif;
+      background: var(--bg-base);
+      color: var(--text-primary);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* ─── NOISE TEXTURE ─── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 9999;
+      opacity: 0.4;
+    }
+
+    /* ─── LAYOUT ─── */
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 32px;
+    }
+    section { padding: 80px 0; }
+
+    /* ─── NAVBAR ─── */
+    .navbar {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: 64px;
+      background: rgba(8,8,15,0.80);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+    }
+    .navbar .container {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+    }
+    .nav-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-primary);
+      text-decoration: none;
+    }
+    .nav-logo-icon {
+      width: 32px; height: 32px;
+      background: linear-gradient(135deg, var(--accent-secondary), var(--accent-purple));
+      border-radius: var(--radius-md);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px;
+    }
+    .nav-links {
+      display: flex;
+      gap: 32px;
+      list-style: none;
+    }
+    .nav-links a {
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 500;
+      transition: color 0.2s var(--ease-default);
+    }
+    .nav-links a:hover { color: var(--text-primary); }
+    .nav-cta { display: flex; gap: 12px; align-items: center; }
+
+    /* ─── BUTTONS ─── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 20px;
+      border-radius: var(--radius-btn);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      text-decoration: none;
+      transition: all 0.2s var(--ease-default);
+      white-space: nowrap;
+    }
+    .btn-primary {
+      background: var(--text-primary);
+      color: var(--bg-base);
+    }
+    .btn-primary:hover { background: #E8E8F0; transform: translateY(-1px); }
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-primary);
+      border: 1px solid rgba(255,255,255,0.20);
+    }
+    .btn-ghost:hover {
+      border-color: rgba(255,255,255,0.40);
+      background: rgba(255,255,255,0.05);
+    }
+    .btn-accent {
+      background: linear-gradient(135deg, var(--accent-secondary), var(--accent-purple));
+      color: #fff;
+      box-shadow: 0 0 20px rgba(255,45,107,0.4);
+    }
+    .btn-accent:hover {
+      box-shadow: 0 0 32px rgba(255,45,107,0.6);
+      transform: translateY(-1px);
+    }
+    .btn-sm { padding: 7px 14px; font-size: 13px; }
+
+    /* ─── GLASS CARD ─── */
+    .card {
+      background: var(--glass-fill);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-card);
+      padding: 24px;
+      box-shadow: var(--shadow-card);
+      transition: border-color 0.3s var(--ease-default), box-shadow 0.3s var(--ease-default), transform 0.3s var(--ease-default);
+    }
+    .card:hover {
+      border-color: var(--glass-border-hover);
+      box-shadow: var(--shadow-card-hover);
+      transform: translateY(-2px);
+    }
+    .card-accent {
+      background: linear-gradient(135deg, rgba(255,45,107,0.10) 0%, rgba(123,79,255,0.06) 100%);
+      border-color: rgba(255,45,107,0.20);
+    }
+    .card-large { padding: 32px; border-radius: var(--radius-xl); }
+    .card-compact { padding: 16px; border-radius: var(--radius-md); }
+
+    /* ─── BADGE ─── */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: var(--radius-full);
+      font-size: 11px;
+      font-weight: 500;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.12);
+      color: var(--text-secondary);
+      letter-spacing: 0.02em;
+    }
+    .badge-success { background: rgba(0,229,160,0.15); color: var(--success); border-color: rgba(0,229,160,0.25); }
+    .badge-error   { background: rgba(255,69,96,0.15);  color: var(--error);   border-color: rgba(255,69,96,0.25); }
+    .badge-accent  { background: rgba(255,45,107,0.15); color: var(--accent-secondary); border-color: rgba(255,45,107,0.25); }
+    .badge-info    { background: rgba(0,212,255,0.15);  color: var(--accent-primary); border-color: rgba(0,212,255,0.25); }
+
+    /* ─── SECTION HEADER ─── */
+    .section-header { margin-bottom: 48px; }
+    .section-eyebrow {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      margin-bottom: 12px;
+    }
+    .section-title {
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      line-height: 1.2;
+      color: var(--text-primary);
+      margin-bottom: 12px;
+    }
+    .section-subtitle {
+      font-size: 15px;
+      color: var(--text-secondary);
+      max-width: 480px;
+      line-height: 1.6;
+    }
+
+    /* ─── PROGRESS BAR ─── */
+    .progress-track {
+      background: rgba(255,255,255,0.08);
+      border-radius: var(--radius-full);
+      height: 6px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      border-radius: var(--radius-full);
+      background: linear-gradient(90deg, var(--accent-secondary), var(--accent-purple));
+      box-shadow: 0 0 8px rgba(255,45,107,0.6);
+      transition: width 1s var(--ease-default);
+    }
+    .progress-fill-cyan {
+      background: linear-gradient(90deg, var(--accent-primary), var(--accent-purple));
+      box-shadow: 0 0 8px rgba(0,212,255,0.6);
+    }
+
+    /* ─── DIVIDER ─── */
+    .divider { border: none; border-top: 1px solid rgba(255,255,255,0.07); }
+
+    /* ─── TREND ─── */
+    .trend-up   { color: var(--success); font-size: 12px; font-weight: 600; }
+    .trend-down { color: var(--error);   font-size: 12px; font-weight: 600; }
+
+    /* ──────────────────────────────────────────────────────── */
+    /* ─── HERO ─── */
+    /* ──────────────────────────────────────────────────────── */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      padding-top: 64px;
+    }
+    .hero-glow-1 {
+      position: absolute;
+      top: -20%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 800px; height: 600px;
+      background: radial-gradient(ellipse at center, rgba(255,45,107,0.12) 0%, transparent 65%);
+      pointer-events: none;
+    }
+    .hero-glow-2 {
+      position: absolute;
+      bottom: 0; left: 10%;
+      width: 500px; height: 400px;
+      background: radial-gradient(ellipse at center, rgba(123,79,255,0.10) 0%, transparent 65%);
+      pointer-events: none;
+    }
+    .hero-glow-3 {
+      position: absolute;
+      bottom: 10%; right: 5%;
+      width: 400px; height: 300px;
+      background: radial-gradient(ellipse at center, rgba(0,212,255,0.08) 0%, transparent 65%);
+      pointer-events: none;
+    }
+    .hero-content { position: relative; z-index: 1; }
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: var(--radius-full);
+      background: rgba(255,45,107,0.12);
+      border: 1px solid rgba(255,45,107,0.25);
+      color: var(--accent-secondary);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 24px;
+    }
+    .hero-title {
+      font-size: clamp(36px, 5vw, 60px);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.08;
+      background: linear-gradient(180deg, #FFFFFF 40%, rgba(255,255,255,0.55) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      max-width: 720px;
+      margin: 0 auto 20px;
+    }
+    .hero-subtitle {
+      font-size: 17px;
+      color: var(--text-secondary);
+      max-width: 520px;
+      margin: 0 auto 36px;
+      line-height: 1.65;
+    }
+    .hero-cta { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; margin-bottom: 64px; }
+
+    /* ─── FLOATING HERO CARDS ─── */
+    .hero-cards {
+      position: relative;
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      perspective: 1200px;
+    }
+    .hero-card-float {
+      width: 200px;
+      transform: perspective(1000px) rotateX(8deg) rotateY(-4deg);
+      box-shadow: 0 32px 64px rgba(0,0,0,0.6);
+      animation: float 4s ease-in-out infinite;
+    }
+    .hero-card-float:nth-child(2) {
+      transform: perspective(1000px) rotateX(6deg) rotateY(2deg);
+      animation-delay: 0.8s;
+    }
+    .hero-card-float:nth-child(3) {
+      transform: perspective(1000px) rotateX(9deg) rotateY(5deg);
+      animation-delay: 1.6s;
+    }
+    @keyframes float {
+      0%, 100% { transform: perspective(1000px) rotateX(8deg) rotateY(-4deg) translateY(0); }
+      50%       { transform: perspective(1000px) rotateX(8deg) rotateY(-4deg) translateY(-8px); }
+    }
+    .hero-metric {
+      font-size: 26px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+    }
+    .hero-metric-label {
+      font-size: 11px;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-top: 4px;
+    }
+    .mini-chart {
+      height: 40px;
+      margin-top: 12px;
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    /* ─── KPI ROW ─── */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+    }
+    .kpi-card { position: relative; overflow: hidden; }
+    .kpi-card::before {
+      content: '';
+      position: absolute;
+      top: -40px; right: -40px;
+      width: 120px; height: 120px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,45,107,0.15) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .kpi-card:nth-child(2)::before { background: radial-gradient(circle, rgba(0,212,255,0.15) 0%, transparent 70%); }
+    .kpi-card:nth-child(3)::before { background: radial-gradient(circle, rgba(123,79,255,0.15) 0%, transparent 70%); }
+    .kpi-card:nth-child(4)::before { background: radial-gradient(circle, rgba(0,229,160,0.12) 0%, transparent 70%); }
+    .kpi-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-secondary);
+      margin-bottom: 10px;
+    }
+    .kpi-value {
+      font-size: 32px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+      margin-bottom: 10px;
+    }
+    .kpi-trend { display: flex; align-items: center; gap: 6px; font-size: 13px; }
+
+    /* ─── CHARTS SECTION ─── */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 16px;
+    }
+    @media (max-width: 1024px) { .charts-grid { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 640px)  { .charts-grid { grid-template-columns: 1fr; } }
+
+    .chart-card-title {
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    .chart-card-subtitle {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-bottom: 20px;
+    }
+    .chart-wrap { position: relative; height: 180px; }
+
+    /* glow behind charts */
+    .chart-glow {
+      position: absolute;
+      bottom: 0; left: 50%;
+      transform: translateX(-50%);
+      width: 200px; height: 100px;
+      background: radial-gradient(ellipse, rgba(255,45,107,0.3) 0%, transparent 70%);
+      pointer-events: none;
+      filter: blur(16px);
+    }
+    .chart-glow-cyan {
+      background: radial-gradient(ellipse, rgba(0,212,255,0.25) 0%, transparent 70%);
+    }
+    .chart-glow-purple {
+      background: radial-gradient(ellipse, rgba(123,79,255,0.25) 0%, transparent 70%);
+    }
+
+    /* ─── ABOUT / FEATURES ─── */
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 48px;
+      align-items: start;
+    }
+    @media (max-width: 768px) { .about-grid { grid-template-columns: 1fr; } }
+
+    .feature-list { display: flex; flex-direction: column; gap: 28px; }
+    .feature-item { display: flex; gap: 16px; align-items: flex-start; }
+    .feature-icon {
+      width: 44px; height: 44px;
+      flex-shrink: 0;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.10);
+      border-radius: var(--radius-md);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px;
+    }
+    .feature-icon-accent { background: rgba(255,45,107,0.12); border-color: rgba(255,45,107,0.20); }
+    .feature-icon-cyan   { background: rgba(0,212,255,0.10);  border-color: rgba(0,212,255,0.18); }
+    .feature-icon-purple { background: rgba(123,79,255,0.12); border-color: rgba(123,79,255,0.20); }
+    .feature-title { font-size: 16px; font-weight: 600; margin-bottom: 4px; }
+    .feature-desc  { font-size: 14px; color: var(--text-secondary); line-height: 1.55; }
+
+    .about-image-card {
+      border-radius: var(--radius-xl);
+      background: var(--bg-elevated);
+      border: 1px solid var(--glass-border);
+      overflow: hidden;
+      aspect-ratio: 4/3;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+    .about-image-placeholder {
+      width: 100%; height: 100%;
+      background: linear-gradient(135deg, var(--bg-elevated) 0%, var(--bg-overlay) 100%);
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      gap: 12px;
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    /* ─── STUDENTS TABLE ─── */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; }
+    thead th {
+      text-align: left;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      padding: 0 16px 12px;
+      border-bottom: 1px solid rgba(255,255,255,0.07);
+    }
+    tbody tr {
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+      transition: background 0.15s;
+    }
+    tbody tr:hover { background: rgba(255,255,255,0.02); }
+    tbody tr:last-child { border-bottom: none; }
+    tbody td { padding: 14px 16px; font-size: 14px; }
+    .td-name { font-weight: 500; display: flex; align-items: center; gap: 10px; }
+    .avatar-sm {
+      width: 32px; height: 32px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent-secondary), var(--accent-purple));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 700;
+      flex-shrink: 0;
+      border: 2px solid rgba(255,255,255,0.10);
+    }
+    .td-muted { color: var(--text-secondary); }
+
+    /* ─── INPUT ─── */
+    .input {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.10);
+      border-radius: var(--radius-md);
+      padding: 11px 16px;
+      color: var(--text-primary);
+      font-size: 14px;
+      font-family: inherit;
+      width: 100%;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .input::placeholder { color: var(--text-muted); }
+    .input:focus {
+      border-color: rgba(0,212,255,0.50);
+      box-shadow: 0 0 0 3px rgba(0,212,255,0.12);
+    }
+
+    /* ─── FOOTER ─── */
+    footer {
+      padding: 40px 0;
+      border-top: 1px solid rgba(255,255,255,0.07);
+    }
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .footer-copy { font-size: 13px; color: var(--text-muted); }
+    .footer-links { display: flex; gap: 24px; }
+    .footer-links a { font-size: 13px; color: var(--text-muted); text-decoration: none; transition: color 0.2s; }
+    .footer-links a:hover { color: var(--text-secondary); }
+
+    /* ─── ANIMATIONS ─── */
+    @keyframes glow-pulse {
+      0%, 100% { opacity: 0.6; }
+      50%       { opacity: 1; }
+    }
+    .glow-pulse { animation: glow-pulse 2.5s ease-in-out infinite; }
+
+    @keyframes fade-up {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .fade-up { animation: fade-up 0.6s var(--ease-default) both; }
+    .delay-1 { animation-delay: 0.1s; }
+    .delay-2 { animation-delay: 0.2s; }
+    .delay-3 { animation-delay: 0.3s; }
+    .delay-4 { animation-delay: 0.4s; }
+
+    /* ─── SCROLLBAR ─── */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg-surface); }
+    ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.12); border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.20); }
+  </style>
+</head>
+<body>
+
+  <!-- ══════════════════════ NAVBAR ══════════════════════ -->
+  <nav class="navbar">
+    <div class="container">
+      <a href="#" class="nav-logo">
+        <div class="nav-logo-icon">🏃</div>
+        PhysEd
+      </a>
+      <ul class="nav-links">
+        <li><a href="#dashboard">Дашборд</a></li>
+        <li><a href="#students">Учащиеся</a></li>
+        <li><a href="#analytics">Аналитика</a></li>
+        <li><a href="#about">О системе</a></li>
+      </ul>
+      <div class="nav-cta">
+        <a href="#" class="btn btn-ghost btn-sm">Войти</a>
+        <a href="#" class="btn btn-primary btn-sm">Начать</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ══════════════════════ HERO ══════════════════════ -->
+  <section class="hero">
+    <div class="hero-glow-1"></div>
+    <div class="hero-glow-2"></div>
+    <div class="hero-glow-3"></div>
+    <div class="container">
+      <div class="hero-content">
+        <div class="hero-eyebrow fade-up">
+          ⚡ Система мониторинга физподготовки
+        </div>
+        <h1 class="hero-title fade-up delay-1">
+          Данные о физическом развитии — в реальном времени
+        </h1>
+        <p class="hero-subtitle fade-up delay-2">
+          Отслеживайте прогресс учащихся, анализируйте результаты нормативов и принимайте решения на основе данных.
+        </p>
+        <div class="hero-cta fade-up delay-3">
+          <a href="#dashboard" class="btn btn-accent">Открыть дашборд</a>
+          <a href="#about" class="btn btn-ghost">Узнать больше</a>
+        </div>
+
+        <!-- Floating preview cards -->
+        <div class="hero-cards fade-up delay-4">
+          <div class="card hero-card-float card-compact">
+            <div class="hero-metric" style="color: var(--accent-secondary);">87%</div>
+            <div class="hero-metric-label">Успеваемость</div>
+            <div class="mini-chart">
+              <canvas id="miniChart1" width="180" height="40"></canvas>
+            </div>
+          </div>
+          <div class="card hero-card-float card-compact">
+            <div class="hero-metric" style="color: var(--accent-primary);">1 240</div>
+            <div class="hero-metric-label">Учащихся</div>
+            <div class="mini-chart">
+              <canvas id="miniChart2" width="180" height="40"></canvas>
+            </div>
+          </div>
+          <div class="card hero-card-float card-compact">
+            <div class="hero-metric" style="color: var(--accent-purple);">↑ 12%</div>
+            <div class="hero-metric-label">Рост за квартал</div>
+            <div class="mini-chart">
+              <canvas id="miniChart3" width="180" height="40"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════ KPI ROW ══════════════════════ -->
+  <section id="dashboard" style="padding-top: 40px; padding-bottom: 48px;">
+    <div class="container">
+      <div class="kpi-grid">
+        <div class="card kpi-card">
+          <div class="kpi-label">Учащихся всего</div>
+          <div class="kpi-value">1 240</div>
+          <div class="kpi-trend">
+            <span class="trend-up">↑ 8.2%</span>
+            <span style="color: var(--text-muted); font-size: 12px;">к прошлому году</span>
+          </div>
+        </div>
+        <div class="card kpi-card">
+          <div class="kpi-label">Средний балл</div>
+          <div class="kpi-value" style="color: var(--accent-primary);">4.3</div>
+          <div class="kpi-trend">
+            <span class="trend-up">↑ 0.4</span>
+            <span style="color: var(--text-muted); font-size: 12px;">за квартал</span>
+          </div>
+        </div>
+        <div class="card kpi-card">
+          <div class="kpi-label">Нормативы сданы</div>
+          <div class="kpi-value" style="color: var(--accent-secondary);">87%</div>
+          <div class="kpi-trend">
+            <span class="trend-up">↑ 3.1%</span>
+            <span style="color: var(--text-muted); font-size: 12px;">к прошлому кварталу</span>
+          </div>
+        </div>
+        <div class="card kpi-card">
+          <div class="kpi-label">Пропуски уроков</div>
+          <div class="kpi-value" style="color: var(--success);">4.2%</div>
+          <div class="kpi-trend">
+            <span class="trend-up">↓ 1.8%</span>
+            <span style="color: var(--text-muted); font-size: 12px;">улучшение</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════ CHARTS ══════════════════════ -->
+  <section id="analytics" style="padding-top: 0;">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-eyebrow">Аналитика</div>
+        <div class="section-title">Мониторинг показателей</div>
+        <div class="section-subtitle">Динамика результатов по классам, нормативам и видам упражнений.</div>
+      </div>
+
+      <div class="charts-grid">
+
+        <!-- Donut chart -->
+        <div class="card">
+          <div class="chart-card-title">Сдача нормативов</div>
+          <div class="chart-card-subtitle">Распределение по статусу</div>
+          <div class="chart-wrap">
+            <div class="chart-glow"></div>
+            <canvas id="donutChart"></canvas>
+          </div>
+          <div style="display:flex; gap:16px; margin-top:16px;">
+            <div style="display:flex;align-items:center;gap:6px;">
+              <span style="width:10px;height:10px;border-radius:50%;background:var(--accent-secondary);display:inline-block;box-shadow:var(--shadow-glow);"></span>
+              <span style="font-size:12px;color:var(--text-secondary);">Сданы 87%</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <span style="width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,0.12);display:inline-block;"></span>
+              <span style="font-size:12px;color:var(--text-secondary);">Не сданы 13%</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bar chart -->
+        <div class="card">
+          <div class="chart-card-title">Результаты по классам</div>
+          <div class="chart-card-subtitle">Средний балл, текущий год</div>
+          <div class="chart-wrap">
+            <div class="chart-glow chart-glow-cyan"></div>
+            <canvas id="barChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Line chart -->
+        <div class="card">
+          <div class="chart-card-title">Динамика успеваемости</div>
+          <div class="chart-card-subtitle">За последние 6 месяцев</div>
+          <div class="chart-wrap">
+            <div class="chart-glow chart-glow-purple"></div>
+            <canvas id="lineChart"></canvas>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Progress bars -->
+      <div style="margin-top: 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+        <div class="card">
+          <div class="chart-card-title" style="margin-bottom:20px;">Виды упражнений</div>
+          <div style="display:flex;flex-direction:column;gap:16px;">
+            <div>
+              <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
+                <span style="font-size:13px;color:var(--text-secondary);">Бег 1000м</span>
+                <span style="font-size:13px;font-weight:600;">92%</span>
+              </div>
+              <div class="progress-track"><div class="progress-fill" style="width:92%"></div></div>
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
+                <span style="font-size:13px;color:var(--text-secondary);">Подтягивания</span>
+                <span style="font-size:13px;font-weight:600;">76%</span>
+              </div>
+              <div class="progress-track"><div class="progress-fill" style="width:76%"></div></div>
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
+                <span style="font-size:13px;color:var(--text-secondary);">Прыжки в длину</span>
+                <span style="font-size:13px;font-weight:600;">84%</span>
+              </div>
+              <div class="progress-track"><div class="progress-fill progress-fill-cyan" style="width:84%"></div></div>
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
+                <span style="font-size:13px;color:var(--text-secondary);">Отжимания</span>
+                <span style="font-size:13px;font-weight:600;">88%</span>
+              </div>
+              <div class="progress-track"><div class="progress-fill progress-fill-cyan" style="width:88%"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card card-accent">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:20px;">
+            <div>
+              <div class="chart-card-title">Лучший класс</div>
+              <div class="chart-card-subtitle">По итогам квартала</div>
+            </div>
+            <span class="badge badge-success">1 место</span>
+          </div>
+          <div style="font-size:48px;font-weight:700;letter-spacing:-0.03em;margin-bottom:6px;">10А</div>
+          <div style="font-size:14px;color:var(--text-secondary);margin-bottom:20px;">Средний балл: <strong style="color:#fff;">4.8</strong> · 28 учащихся</div>
+          <hr class="divider" style="margin-bottom:20px;">
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;text-align:center;">
+            <div>
+              <div style="font-size:20px;font-weight:700;color:var(--accent-secondary);">98%</div>
+              <div style="font-size:11px;color:var(--text-muted);margin-top:2px;">Нормативы</div>
+            </div>
+            <div>
+              <div style="font-size:20px;font-weight:700;color:var(--accent-primary);">1.8%</div>
+              <div style="font-size:11px;color:var(--text-muted);margin-top:2px;">Пропуски</div>
+            </div>
+            <div>
+              <div style="font-size:20px;font-weight:700;color:var(--accent-purple);">↑ 15%</div>
+              <div style="font-size:11px;color:var(--text-muted);margin-top:2px;">Рост</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════ STUDENTS TABLE ══════════════════════ -->
+  <section id="students">
+    <div class="container">
+      <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:24px;flex-wrap:wrap;gap:16px;">
+        <div>
+          <div class="section-eyebrow">Учащиеся</div>
+          <div class="section-title" style="margin-bottom:0;">Сводная таблица</div>
+        </div>
+        <div style="display:flex;gap:12px;align-items:center;">
+          <input class="input" placeholder="Поиск по имени..." style="width:220px;">
+          <button class="btn btn-ghost btn-sm">Фильтр</button>
+          <button class="btn btn-accent btn-sm">+ Добавить</button>
+        </div>
+      </div>
+      <div class="card" style="padding:0;overflow:hidden;">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Учащийся</th>
+                <th>Класс</th>
+                <th>Балл</th>
+                <th>Нормативы</th>
+                <th>Прогресс</th>
+                <th>Статус</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="td-name">
+                  <div class="avatar-sm">АИ</div>
+                  Алия Иванова
+                </td>
+                <td class="td-muted">10А</td>
+                <td><strong>4.9</strong></td>
+                <td class="td-muted">6 / 6</td>
+                <td style="width:120px;">
+                  <div class="progress-track"><div class="progress-fill" style="width:98%"></div></div>
+                </td>
+                <td><span class="badge badge-success">Отлично</span></td>
+              </tr>
+              <tr>
+                <td class="td-name">
+                  <div class="avatar-sm" style="background:linear-gradient(135deg,var(--accent-primary),var(--accent-purple));">БС</div>
+                  Берик Сейткали
+                </td>
+                <td class="td-muted">9Б</td>
+                <td><strong>4.2</strong></td>
+                <td class="td-muted">5 / 6</td>
+                <td style="width:120px;">
+                  <div class="progress-track"><div class="progress-fill progress-fill-cyan" style="width:84%"></div></div>
+                </td>
+                <td><span class="badge badge-info">Хорошо</span></td>
+              </tr>
+              <tr>
+                <td class="td-name">
+                  <div class="avatar-sm" style="background:linear-gradient(135deg,var(--accent-purple),var(--accent-primary));">ДК</div>
+                  Дана Касымова
+                </td>
+                <td class="td-muted">10Б</td>
+                <td><strong>3.8</strong></td>
+                <td class="td-muted">4 / 6</td>
+                <td style="width:120px;">
+                  <div class="progress-track"><div class="progress-fill" style="width:63%"></div></div>
+                </td>
+                <td><span class="badge">Удовл.</span></td>
+              </tr>
+              <tr>
+                <td class="td-name">
+                  <div class="avatar-sm" style="background:linear-gradient(135deg,#FF8C00,var(--accent-secondary));">МА</div>
+                  Максат Ахметов
+                </td>
+                <td class="td-muted">9А</td>
+                <td><strong>3.1</strong></td>
+                <td class="td-muted">3 / 6</td>
+                <td style="width:120px;">
+                  <div class="progress-track"><div class="progress-fill" style="width:52%"></div></div>
+                </td>
+                <td><span class="badge badge-error">Риск</span></td>
+              </tr>
+              <tr>
+                <td class="td-name">
+                  <div class="avatar-sm" style="background:linear-gradient(135deg,var(--success),var(--accent-primary));">ЗН</div>
+                  Зарина Нурова
+                </td>
+                <td class="td-muted">10А</td>
+                <td><strong>4.7</strong></td>
+                <td class="td-muted">6 / 6</td>
+                <td style="width:120px;">
+                  <div class="progress-track"><div class="progress-fill progress-fill-cyan" style="width:94%"></div></div>
+                </td>
+                <td><span class="badge badge-success">Отлично</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════ ABOUT ══════════════════════ -->
+  <section id="about">
+    <div class="container">
+      <div class="about-grid">
+        <div>
+          <div class="section-header">
+            <div class="section-eyebrow">О системе</div>
+            <div class="section-title">Инструмент для учителей и администраторов</div>
+            <div class="section-subtitle">Современная платформа мониторинга физического воспитания с аналитикой, отчётами и управлением учащимися.</div>
+          </div>
+          <div class="feature-list">
+            <div class="feature-item">
+              <div class="feature-icon feature-icon-accent">📊</div>
+              <div>
+                <div class="feature-title">Аналитика в реальном времени</div>
+                <div class="feature-desc">Автоматический сбор и обработка результатов нормативов. Наглядные графики и тренды.</div>
+              </div>
+            </div>
+            <div class="feature-item">
+              <div class="feature-icon feature-icon-cyan">🎯</div>
+              <div>
+                <div class="feature-title">Целевые показатели</div>
+                <div class="feature-desc">Установка индивидуальных целей для учащихся и классов. Отслеживание прогресса к нормативам ГТО.</div>
+              </div>
+            </div>
+            <div class="feature-item">
+              <div class="feature-icon feature-icon-purple">📋</div>
+              <div>
+                <div class="feature-title">Отчётность и экспорт</div>
+                <div class="feature-desc">Формирование отчётов для администрации, родителей и органов управления образованием.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="about-image-card">
+          <div class="about-image-placeholder">
+            <span style="font-size:48px;">🏆</span>
+            <span>Фото учебного процесса</span>
+            <span style="font-size:12px;color:var(--text-muted);">Добавьте изображение</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════ FOOTER ══════════════════════ -->
+  <footer>
+    <div class="container">
+      <div class="footer-inner">
+        <div class="footer-copy">© 2026 PhysEd Dashboard. Все права защищены.</div>
+        <div class="footer-links">
+          <a href="#">Политика конфиденциальности</a>
+          <a href="#">Поддержка</a>
+          <a href="#">Документация</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ══════════════════════ CHARTS JS ══════════════════════ -->
+  <script>
+    Chart.defaults.color = '#9090A8';
+    Chart.defaults.font.family = "'Inter', sans-serif";
+    Chart.defaults.font.size = 11;
+
+    const PINK   = '#FF2D6B';
+    const CYAN   = '#00D4FF';
+    const PURPLE = '#7B4FFF';
+    const MUTED  = 'rgba(255,255,255,0.08)';
+
+    /* ── Mini sparklines in hero ── */
+    function sparkline(id, color, data) {
+      new Chart(document.getElementById(id), {
+        type: 'line',
+        data: {
+          labels: data.map((_,i)=>i),
+          datasets: [{ data, borderColor: color, borderWidth: 1.5,
+            pointRadius: 0, fill: true,
+            backgroundColor: color.replace(')', ',0.15)').replace('rgb', 'rgba') }]
+        },
+        options: {
+          animation: false, responsive: false,
+          plugins: { legend: { display: false }, tooltip: { enabled: false } },
+          scales: { x: { display: false }, y: { display: false } }
+        }
+      });
+    }
+    sparkline('miniChart1', PINK,   [60,65,70,68,75,80,78,87]);
+    sparkline('miniChart2', CYAN,   [900,950,1000,1050,1100,1150,1200,1240]);
+    sparkline('miniChart3', PURPLE, [0,2,5,4,7,9,10,12]);
+
+    /* ── Donut ── */
+    new Chart(document.getElementById('donutChart'), {
+      type: 'doughnut',
+      data: {
+        datasets: [{
+          data: [87, 13],
+          backgroundColor: [PINK, MUTED],
+          borderColor: ['transparent','transparent'],
+          borderWidth: 0,
+          hoverBackgroundColor: [PINK, MUTED]
+        }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        cutout: '72%',
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            backgroundColor: 'rgba(15,15,26,0.95)',
+            borderColor: 'rgba(255,255,255,0.12)',
+            borderWidth: 1,
+            padding: 12,
+            callbacks: { label: ctx => ` ${ctx.parsed}%` }
+          }
+        },
+        animation: { animateRotate: true, duration: 1000 }
+      },
+      plugins: [{
+        id: 'centerText',
+        afterDraw(chart) {
+          const { ctx, chartArea: { left, top, right, bottom } } = chart;
+          const cx = (left + right) / 2, cy = (top + bottom) / 2;
+          ctx.save();
+          ctx.font = "700 28px 'Inter', sans-serif";
+          ctx.fillStyle = '#fff';
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText('87%', cx, cy - 8);
+          ctx.font = "400 11px 'Inter', sans-serif";
+          ctx.fillStyle = '#9090A8';
+          ctx.fillText('СДАНО', cx, cy + 16);
+          ctx.restore();
+        }
+      }]
+    });
+
+    /* ── Bar ── */
+    new Chart(document.getElementById('barChart'), {
+      type: 'bar',
+      data: {
+        labels: ['5А','6А','7Б','8А','9А','9Б','10А','10Б'],
+        datasets: [{
+          data: [4.1, 3.9, 4.3, 4.0, 4.4, 4.2, 4.8, 4.5],
+          backgroundColor(ctx) {
+            const g = ctx.chart.ctx.createLinearGradient(0,0,0,160);
+            g.addColorStop(0, CYAN);
+            g.addColorStop(1, 'rgba(0,212,255,0.2)');
+            return g;
+          },
+          borderRadius: 4,
+          borderSkipped: false
+        }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: { backgroundColor: 'rgba(15,15,26,0.95)', borderColor: 'rgba(255,255,255,0.12)', borderWidth: 1, padding: 12 }
+        },
+        scales: {
+          x: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: '#9090A8' } },
+          y: {
+            min: 3.5, max: 5,
+            grid: { color: 'rgba(255,255,255,0.06)' },
+            ticks: { color: '#9090A8', stepSize: 0.5 }
+          }
+        }
+      }
+    });
+
+    /* ── Line ── */
+    new Chart(document.getElementById('lineChart'), {
+      type: 'line',
+      data: {
+        labels: ['Янв','Фев','Мар','Апр','Май','Июн'],
+        datasets: [
+          {
+            label: 'Успеваемость',
+            data: [78, 80, 82, 84, 85, 87],
+            borderColor: PINK,
+            borderWidth: 2,
+            pointBackgroundColor: PINK,
+            pointRadius: 4,
+            pointHoverRadius: 6,
+            fill: true,
+            backgroundColor(ctx) {
+              const g = ctx.chart.ctx.createLinearGradient(0,0,0,160);
+              g.addColorStop(0, 'rgba(255,45,107,0.35)');
+              g.addColorStop(1, 'rgba(255,45,107,0)');
+              return g;
+            },
+            tension: 0.4
+          },
+          {
+            label: 'Посещаемость',
+            data: [92, 91, 94, 93, 95, 96],
+            borderColor: PURPLE,
+            borderWidth: 2,
+            pointBackgroundColor: PURPLE,
+            pointRadius: 4,
+            pointHoverRadius: 6,
+            fill: true,
+            backgroundColor(ctx) {
+              const g = ctx.chart.ctx.createLinearGradient(0,0,0,160);
+              g.addColorStop(0, 'rgba(123,79,255,0.25)');
+              g.addColorStop(1, 'rgba(123,79,255,0)');
+              return g;
+            },
+            tension: 0.4
+          }
+        ]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: {
+          legend: {
+            display: true,
+            labels: { color: '#9090A8', boxWidth: 10, boxHeight: 10, borderRadius: 3, useBorderRadius: true, padding: 16 }
+          },
+          tooltip: { backgroundColor: 'rgba(15,15,26,0.95)', borderColor: 'rgba(255,255,255,0.12)', borderWidth: 1, padding: 12 }
+        },
+        scales: {
+          x: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: '#9090A8' } },
+          y: { min: 70, max: 100, grid: { color: 'rgba(255,255,255,0.06)' }, ticks: { color: '#9090A8', callback: v => v + '%' } }
+        }
+      }
+    });
+  </script>
+</body>
+</html>
